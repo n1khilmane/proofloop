@@ -1,0 +1,21 @@
+signature = "refund(paid: int, already_refunded: int, requested: int) -> int"
+
+[[given]]
+text = "Already refunded is between zero and the amount paid"
+check = "0 <= already_refunded <= paid"
+
+[[raises]]
+text = "A negative request is rejected"
+error = "ValueError"
+when = "requested < 0"
+
+[[rule]]
+id = "never-over-refund"
+text = "Total refunded never goes above what the customer paid"
+check = "already_refunded + result <= paid"
+
+[[rule]]
+id = "full-when-possible"
+text = "The customer gets the full request when enough is left"
+when = "requested <= paid - already_refunded"
+check = "result == requested"
