@@ -5,5 +5,19 @@
     "rule: full-when-possible": "ea8de8f204f11443a74ae5c210972cdcb0522cd4afbd789349bca6ff5340f38f",
     "rule: never-over-refund": "28b044b0f374150df877cb73f781baf5dfad03382281c0b2fc44b42781b4ec90",
     "signature": "1dc728bead1a8cfa5431d759812006e1cc79829718eefb9386db39a38077cd99"
+  },
+  "examples/split_bill/split_bill.rules.toml": {
+    "raises: A negative order amount is rejected": "843e7d3cf166f16a70f8c26fca1aae339507e1cc125f6827490df78351e56e94",
+    "raises: A negative tip percent is rejected": "f1ec05fed22e63cd12339d502eee58c24ffe8556be374de420202d0df1a82f05",
+    "raises: A tip percent that is not a whole-number int is rejected, even 18.0": "bcc46dbaca35b3aceffb676277e0bd0dd727645d8afbb9fa09a7cc4df8c63464",
+    "raises: An empty group is rejected": "3b07bdd1f563c6da64d9ff7c1b3837bdca406586b953df9b235eb096b3f29582",
+    "raises: An order amount that is not a whole-number int is rejected, even 10.0": "086566fbf381de87b9dfc96720ee7cdb27d659658af78ae1a0a16739a577fbf8",
+    "rule: bigger-order-never-pays-less": "8e2334d9aedfeda6336b24fb79e535f9cf0d3e4cae97aa3b2173b2ea1ff1df1a",
+    "rule: exact-total": "f63a8bd0a6479d6895347849c0457658a329909ff09d2205c75e95a1e77fc806",
+    "rule: nothing-ordered-nothing-paid": "9063b29c3792c899262f34f3f28f06f797a36b7d97a5268536f695bfacb69537",
+    "rule: one-share-each": "01b1f7a0fecfe3cf2032dc7833abc68529a6b16250f8bb082a15a1f4aefb92d7",
+    "rule: proportional": "1cef150229a8183e0a758849cce51b622185a9705890c4411340bac05ac170b5",
+    "rule: ties-go-to-earlier": "1e114b7c9ff971a3bbce53dab2933b3c861ac07a4d64c0c109ef09f18c223892",
+    "signature": "d0dcaa926e8d1d337c243bcda06905289de1fbc434860b5e46bb7d335d511766"
   }
 }
