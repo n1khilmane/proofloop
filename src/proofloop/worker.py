@@ -17,6 +17,7 @@ import os
 import signal
 import sys
 import threading
+import time
 import warnings
 from pathlib import Path
 
@@ -26,6 +27,10 @@ MAX_STUCK = 5  # different stuck inputs to sit through before giving up on more
 
 class Stuck(BaseException):
     pass
+
+
+class OutOfTime(BaseException):
+    """Not an Exception, so Hypothesis lets it through instead of shrinking it."""
 
 
 class BadCondition(Exception):
@@ -163,13 +168,21 @@ def search(inputs, predicate, tries: int):
         return None
 
 
-def fuzz(subject: Subject, inputs, tries: int) -> dict:
+def fuzz(subject: Subject, inputs, tries: int, budget: float) -> dict:
+    """Random inputs until one breaks the rule, or tries or budget (seconds) run out.
+
+    Conditions that few inputs meet make Hypothesis discard most of its work, so
+    tries alone does not bound the time. 'tried' is what actually ran.
+    """
     from hypothesis import reject
 
-    seen, stuck, touched = set(), set(), False
+    seen, stuck, touched, smallest = set(), set(), False, None
+    deadline = time.monotonic() + budget
 
     def breaks(args) -> bool:
-        nonlocal touched
+        nonlocal touched, smallest
+        if time.monotonic() > deadline:
+            raise OutOfTime
         if not subject.applies(args):
             reject()  # does not use up a try
         key = repr(args)
@@ -181,10 +194,16 @@ def fuzz(subject: Subject, inputs, tries: int) -> dict:
         touched |= state == "side_effect"
         if state in ("ok", "bad"):
             seen.add(key)
+        if state == "bad" and (smallest is None or len(key) < len(repr(smallest))):
+            smallest = copy.deepcopy(args)
         return state == "bad"
 
     try:
         example = search(inputs, breaks, tries)
+    except OutOfTime:
+        example = smallest  # may not be fully shrunk
+        if example is not None and subject.limited(example)[0] != "bad":
+            return {"error": "the function gives different answers for the same input"}
     except BadCondition as e:
         return {"error": str(e)}
     except Exception as e:
@@ -330,7 +349,9 @@ def main() -> None:
     if job["mode"] == "strength":
         emit(lazy=constant_that_passes(job, contract, inputs, function))
         return
-    found = fuzz(subject, inputs, job["tries"])
+    # check.py kills this process after seconds * 2 + 30. The symbolic search may use
+    # seconds * 1.5 + 2, so this leaves about 8 seconds for startup.
+    found = fuzz(subject, inputs, job["tries"], budget=job["seconds"] * 0.5 + 20)
 
     def show(r: dict) -> dict:
         if "example" not in r:
