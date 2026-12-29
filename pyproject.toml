@@ -1,11 +1,12 @@
 [build-system]
-requires = ["setuptools>=69"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "proofloop-local"  # placeholder: "proofloop" is taken on PyPI
 version = "0.1.0"
 description = "Plain-English rules for AI-written Python, checked on every edit"
+license = "MIT"
 requires-python = ">=3.11"
 dependencies = ["crosshair-tool>=0.0.119", "hypothesis>=6.100"]
 
