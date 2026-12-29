@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "proofloop-local"  # placeholder: "proofloop" is taken on PyPI
+version = "0.1.0"
+description = "Plain-English rules for AI-written Python, checked on every edit"
+requires-python = ">=3.11"
+dependencies = ["crosshair-tool>=0.0.119", "hypothesis>=6.100"]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[project.scripts]
+proofloop = "proofloop.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.setuptools.package-data]
+proofloop = ["SKILL.md"]

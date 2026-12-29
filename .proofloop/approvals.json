@@ -1,0 +1,9 @@
+{
+  "examples/refund/refund.rules.toml": {
+    "given: Already refunded is between zero and the amount paid": "358314bc6cf677fb1388117a3d76e19e86cf14bec473a331c66119548e8b5c67",
+    "raises: A negative request is rejected": "1c93792b668db7ac45a1a943dda54ec89ea13be2a1968449131ebb9a386e7a05",
+    "rule: full-when-possible": "ea8de8f204f11443a74ae5c210972cdcb0522cd4afbd789349bca6ff5340f38f",
+    "rule: never-over-refund": "28b044b0f374150df877cb73f781baf5dfad03382281c0b2fc44b42781b4ec90",
+    "signature": "1dc728bead1a8cfa5431d759812006e1cc79829718eefb9386db39a38077cd99"
+  }
+}
