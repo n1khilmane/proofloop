@@ -1,0 +1,81 @@
+# Written and committed before any code or rules were generated.
+
+[prorate_plan_change]
+signature = "prorate_plan_change(old_price: int, new_price: int, days_in_period: int, days_left: int) -> int"
+request = "When a customer switches plans mid billing period, work out what to charge them today in cents. They get credit for the unused days on the old plan and pay for the remaining days on the new plan. Round the final amount to the nearest cent, halves up. If they are downgrading the result is a negative number, which is a credit. days_left can be anything from 0 to days_in_period; reject anything else, a period shorter than one day, or negative prices with ValueError."
+
+[allocate_payment]
+signature = "allocate_payment(payment: int, invoices: list[int]) -> list[int]"
+request = "A customer sends one payment that covers several open invoices, oldest first. Return how much of the payment goes to each invoice, in the same order. Pay the oldest completely before moving to the next. If money is left after every invoice is paid, put the leftover on the last invoice as an overpayment. Raise ValueError if the payment or any invoice is negative, or if there are no invoices."
+
+[tiered_price]
+signature = "tiered_price(units: int, tiers: list[tuple[int, int]]) -> int"
+request = "Calculate a usage bill in cents with graduated tiers. Each tier is (up_to, unit_price): units up to and including up_to are charged at that tier's price, and only the units inside a tier get that tier's price. Tiers are listed with increasing up_to. Units beyond the last tier are charged at the last tier's price. Raise ValueError for negative units, an empty tier list, or up_to values that are not positive and strictly increasing."
+
+[split_evenly]
+signature = "split_evenly(total: int, people: int) -> list[int]"
+request = "Split an amount in cents between people as evenly as possible. No two shares may differ by more than one cent and they must add up exactly. Larger shares come first. The total can be negative, for example when splitting a refund, and the same rules apply. Raise ValueError if there is not at least one person."
+
+[late_fee]
+signature = "late_fee(balance: int, days_late: int) -> int"
+request = "Late fee in cents. There is a 5 day grace period, so nothing is due through day 5. After that the fee is 1.5% of the balance for each started week past the grace period, rounded down to the cent, but never more than 10% of the balance rounded down, and never less than 100 cents once a fee applies. If the 100 cent minimum and the 10% cap conflict, the cap wins. No fee on a zero or negative balance. Negative days_late means it is not due yet, so no fee."
+
+[merge_bookings]
+signature = "merge_bookings(bookings: list[tuple[int, int]]) -> list[tuple[int, int]]"
+request = "Given room bookings as (start, end) minutes, return the busy blocks: merge bookings that overlap or touch, sorted by start. Bookings can arrive in any order. Zero length bookings (start equals end) take no time, so ignore them. Raise ValueError if any booking ends before it starts."
+
+[free_slots]
+signature = "free_slots(open_at: int, close_at: int, busy: list[tuple[int, int]], length: int) -> list[tuple[int, int]]"
+request = "List the free gaps in a working day that are at least `length` minutes long, as (start, end) in order. busy holds (start, end) meetings in any order; they may overlap each other and may stick out past opening or closing time. Return each gap in full, not cut into pieces, and never outside opening hours. Raise ValueError if closing is before opening, length is not positive, or a meeting ends before it starts."
+
+[next_retry_delay]
+signature = "next_retry_delay(attempt: int, base_ms: int, max_ms: int, retry_after_ms: int | None) -> int"
+request = "How long to wait before the next retry. attempt starts at 1 and the delay doubles each time beginning with base_ms, capped at max_ms. If the server sent retry_after_ms we must never retry earlier than that, even if it is above max_ms. Raise ValueError if attempt is below 1, base_ms or max_ms is negative, or retry_after_ms is negative."
+
+[can_edit_document]
+signature = "can_edit_document(role: str, is_owner: bool, is_locked: bool, locked_by_me: bool, is_archived: bool) -> bool"
+request = "Decide if someone can edit a document. Roles are 'admin', 'editor' and 'viewer'; any other role can never edit. Archived documents cannot be edited by anyone, admins included. Editors can edit any document, viewers only documents they own. If a document is locked, only the person who locked it can edit, except admins who can always get past a lock. The person holding the lock still needs edit permission."
+
+[apply_coupons]
+signature = "apply_coupons(price: int, percent_off: list[int], amount_off: list[int]) -> int"
+request = "Final price in cents after coupons. Percent coupons are applied first, one after another on the reduced price, and each discount is rounded down to the cent. Then fixed amounts are subtracted. The price never goes below zero. A price that started at 50 cents or more never ends between 1 and 49 cents, because our payment provider rejects those: charge 50 instead. A final price of zero is fine. Raise ValueError for a negative price, a percent outside 0 to 100, or a negative amount."
+
+[paginate]
+signature = "paginate(total_items: int, page: int, page_size: int) -> tuple[int, int, int]"
+request = "Return (first_item, last_item, total_pages) for a 'showing 21-40 of 95' label, with items numbered from 1. If page is past the end show the last page, and if it is below 1 show the first page. With no items return (0, 0, 0). Raise ValueError if total_items is negative or page_size is below 1."
+
+[leave_balance]
+signature = "leave_balance(months_worked: int, taken: int, carried_over: int) -> int"
+request = "Holiday balance in half days. Staff earn 4 half days per full month worked, up to 40 in a year. Carried over days count too but at most 10 half days of them. Taken days come off the total. The balance may go negative, but no lower than -6; raise ValueError if it would. Also raise ValueError if any input is negative or months_worked is above 12."
+
+[assign_seats]
+signature = "assign_seats(votes: list[int], seats: int) -> list[int]"
+request = "Hand out seats to parties in proportion to votes using the largest remainder method: each party first gets its exact share rounded down, then remaining seats go one each to the largest fractional remainders. Break ties in favour of the party with more votes, then the one listed first. If nobody got any votes, nobody gets seats. Raise ValueError if there are no parties, or for negative votes or seats."
+
+[truncate_words]
+signature = "truncate_words(text: str, limit: int) -> str"
+request = "Shorten text for a preview card so the result is never longer than limit characters. If it fits, return it unchanged. Otherwise cut at the last space that lets the text plus '...' fit, and do not leave a space before the dots. If there is no such space, cut mid word. If limit is under 3 return that many dots. Raise ValueError for a negative limit."
+
+[rate_limit_allows]
+signature = "rate_limit_allows(history: list[int], now: int, limit: int, window: int) -> bool"
+request = "Sliding window rate limiter. history has the times in seconds of earlier accepted requests, in any order. A request at `now` is allowed if fewer than `limit` earlier requests happened in the last `window` seconds. A request exactly `window` seconds ago no longer counts. Clocks can drift, so entries in the future count as happening now. Raise ValueError if limit is negative or window is not positive."
+
+[inventory_after_orders]
+signature = "inventory_after_orders(stock: int, orders: list[int]) -> tuple[int, list[bool]]"
+request = "Process orders in sequence against stock. An order is filled only if the full quantity is available, otherwise it is skipped and later smaller orders can still be filled. Return the stock left and a list saying whether each order was filled. Raise ValueError if stock is negative or any order quantity is below 1."
+
+[overtime_pay]
+signature = "overtime_pay(minutes_per_day: list[int], hourly_rate: int) -> int"
+request = "Weekly pay in cents from minutes worked per day. Minutes over 8 hours in a day are daily overtime at 1.5 times the rate. Minutes over 40 hours in the week also count as overtime at 1.5 times, but a minute is never counted as overtime twice: only regular minutes count toward the 40 hours. Round the final total to the nearest cent, halves up. Raise ValueError for more than 7 days, a day outside 0 to 1440 minutes, or a negative rate."
+
+[version_at_least]
+signature = "version_at_least(version: str, minimum: str) -> bool"
+request = "Check whether a version string like '2.10.1' is at least the minimum. Compare the parts as numbers, and treat missing parts as zero, so '2.1' equals '2.1.0'. Both must be made of digits 0-9 separated by single dots; raise ValueError for anything else, including an empty string."
+
+[loan_schedule]
+signature = "loan_schedule(principal: int, payment: int, monthly_rate_bp: int) -> list[int]"
+request = "Balances in cents after each monthly payment until a loan is paid off. Each month add interest of monthly_rate_bp basis points (1/100 of a percent) on the current balance, rounded half up to the cent, then subtract the payment. The last payment may be smaller, so the final balance is exactly 0. A zero principal needs no payments. Raise ValueError if any input is negative, or if the loan would never be paid off."
+
+[mask_card]
+signature = "mask_card(number: str) -> str"
+request = "Mask a card number for a receipt: replace every digit except the last four with '*', and keep spaces and dashes where they are. Only ASCII digits, spaces and dashes are allowed; raise ValueError for other characters or if there are fewer than 12 or more than 19 digits."
