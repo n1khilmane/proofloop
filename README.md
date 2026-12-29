@@ -21,7 +21,7 @@ FAILED       Total refunded never goes above what the customer paid
 
 To see it pass, change the last line of `examples/refund/refund.py` to `return min(requested, paid - already_refunded)`.
 
-`examples/split_bill` is a finished example with no known failures: it splits a bill in cents, plus tip, so that the shares add up exactly. Check it with `--seconds 30`: at the default limit, two of its rules can run out of time.
+`examples/split_bill` is a finished example with no known failures: it splits a bill in cents, plus tip, so that the shares add up exactly.
 
 ## Use it with Claude Code
 
