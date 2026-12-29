@@ -1,0 +1,57 @@
+signature = "split_bill(orders: list[int | float], tip_percent: int | float) -> list[int]"
+
+[[raises]]
+text = "An order amount that is not a whole-number int is rejected, even 10.0"
+error = "TypeError"
+when = "any(not isinstance(o, int) for o in orders)"
+
+[[raises]]
+text = "A tip percent that is not a whole-number int is rejected, even 18.0"
+error = "TypeError"
+when = "not isinstance(tip_percent, int)"
+
+[[raises]]
+text = "An empty group is rejected"
+error = "ValueError"
+when = "len(orders) == 0"
+
+[[raises]]
+text = "A negative order amount is rejected"
+error = "ValueError"
+when = "any(o < 0 for o in orders)"
+
+[[raises]]
+text = "A negative tip percent is rejected"
+error = "ValueError"
+when = "tip_percent < 0"
+
+[[rule]]
+id = "one-share-each"
+text = "Everyone gets exactly one share, in the same order as the input"
+check = "len(result) == len(orders)"
+
+[[rule]]
+id = "exact-total"
+text = "Shares add up to the food total plus the tip, with the tip rounded to the nearest cent and half a cent rounded up"
+check = "sum(result) == sum(orders) + (sum(orders) * tip_percent + 50) // 100"
+
+[[rule]]
+id = "proportional"
+text = "Each share is less than one cent away from that person's exact proportional part of the total"
+when = "sum(orders) > 0"
+check = "all(abs(result[i] * sum(orders) - orders[i] * sum(result)) < sum(orders) for i in range(len(orders)))"
+
+[[rule]]
+id = "nothing-ordered-nothing-paid"
+text = "Someone who ordered nothing pays nothing"
+check = "all(result[i] == 0 for i in range(len(orders)) if orders[i] == 0)"
+
+[[rule]]
+id = "bigger-order-never-pays-less"
+text = "Someone who ordered more never pays less than someone who ordered less"
+check = "all(result[i] >= result[j] for i in range(len(orders)) for j in range(len(orders)) if orders[i] > orders[j])"
+
+[[rule]]
+id = "ties-go-to-earlier"
+text = "When two people ordered the same amount, any extra cent goes to the one listed first"
+check = "all(result[i] >= result[j] for i in range(len(orders)) for j in range(i + 1, len(orders)) if orders[i] == orders[j])"
